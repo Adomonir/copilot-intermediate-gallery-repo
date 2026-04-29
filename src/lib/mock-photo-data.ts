@@ -109,5 +109,38 @@ export const mockPhotos: Photo[] = [
     views: 4321,
     photographer: 'Tom Anderson',
     dateTaken: '2023-12-20'
+  },
+  {
+    id: '10',
+    url: '/placeholder-10.jpg',
+    title: 'Ocean Coral Reef',
+    tags: ['underwater', 'marine', 'coral', 'nature'],
+    likes: 298,
+    downloads: 121,
+    views: 3567,
+    photographer: 'Marcus Ocean',
+    dateTaken: '2026-03-14'
+  },
+  {
+    id: '11',
+    url: '/placeholder-11.jpg',
+    title: 'Gourmet Plating',
+    tags: ['food', 'culinary', 'dining', 'art'],
+    likes: 187,
+    downloads: 72,
+    views: 2156,
+    photographer: 'Julia Sander',
+    dateTaken: '2026-02-28'
+  },
+  {
+    id: '12',
+    url: '/placeholder-12.jpg',
+    title: 'Abstract Minimalism',
+    tags: ['abstract', 'modern', 'fine art', 'minimalist'],
+    likes: 156,
+    downloads: 58,
+    views: 1834,
+    photographer: 'Christopher Wells',
+    dateTaken: '2026-02-10'
   }
 ];

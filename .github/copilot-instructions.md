@@ -105,21 +105,115 @@ npm run dev  # Starts development server with Turbopack
 ## Best Practices
 
 1. **TypeScript Usage**
-   - Define interfaces for all component props
-   - Use strict type checking
-   - Prefer explicit types over inference
 
-2. **Component Design**
+   Always define typed interfaces for component props and extracted data structures:
+   ```tsx
+   // ✅ Named interface for every component
+   interface PhotoCardProps {
+     photo: Photo;
+     index: number;
+     isLiked: boolean;
+     onLike: () => void;
+   }
+
+   // ✅ Named interface for utility return values
+   interface PaginationResult {
+     displayedPhotos: Photo[];
+     hasMore: boolean;
+     totalPhotos: number;
+   }
+   ```
+
+   Use `readonly` to signal immutability for array parameters:
+   ```tsx
+   // ✅ Immutable array parameters
+   const filterPhotos = (
+     photos: readonly Photo[],
+     selectedTags: readonly string[]
+   ): Photo[] => { ... };
+   ```
+
+   Use `as const` for fixed string arrays to get tuple literal types:
+   ```tsx
+   // ✅ Const assertion for tuples
+   const GRADIENT_PATTERNS = [
+     'bg-gradient-to-br from-blue-400 to-blue-600',
+     'bg-gradient-to-br from-green-400 to-green-600',
+   ] as const;
+   ```
+
+   Use union types for status/variant fields instead of plain strings:
+   ```tsx
+   // ✅ Explicit union types
+   status: 'uploading' | 'success' | 'error';
+   color: 'blue' | 'green' | 'purple' | 'orange';
+   ```
+
+   Use optional chaining and nullish coalescing over manual null checks:
+   ```tsx
+   // ✅ Optional chaining + nullish coalescing
+   photo.photographer?.toLowerCase() ?? false
+
+   // ❌ Avoid verbose manual checks
+   photo.photographer && photo.photographer.toLowerCase()
+   ```
+
+   Add JSDoc comments to extracted utility functions and public component APIs:
+   ```tsx
+   /**
+    * Checks if a photo matches the tag filter.
+    * Returns true if no tags are selected (show all).
+    */
+   const matchesTags = (photo: Photo, selectedTags: readonly string[]): boolean => {
+     if (selectedTags.length === 0) return true;
+     return selectedTags.some(tag => photo.tags.includes(tag.toLowerCase()));
+   };
+   ```
+
+2. **Performance Patterns**
+
+   Memoize expensive calculations with `useMemo`:
+   ```tsx
+   // ✅ Memoize derived data
+   const filteredPhotos = useMemo(
+     () => filterPhotos(mockPhotos, selectedTags, searchQuery),
+     [selectedTags, searchQuery]
+   );
+   ```
+
+   Stabilize callbacks with `useCallback` to prevent child re-renders:
+   ```tsx
+   // ✅ Stable callback reference
+   const toggleLike = useCallback((photoId: string) => {
+     setLikedPhotos(prev => {
+       const newLiked = new Set(prev);
+       newLiked.has(photoId) ? newLiked.delete(photoId) : newLiked.add(photoId);
+       return newLiked;
+     });
+   }, []);
+   ```
+
+   Extract utility functions outside of component scope so they are not re-created on every render:
+   ```tsx
+   // ✅ Outside component — created once
+   const getGradientClass = (index: number): string =>
+     GRADIENT_PATTERNS[index % GRADIENT_PATTERNS.length];
+
+   export function GalleryGrid(...) { ... }
+   ```
+
+3. **Component Design**
    - Keep components focused and single-purpose
+   - Extract sub-components (e.g., `EmptyState`, `LoadMoreButton`) within the same file for scope clarity
    - Use composition over inheritance
-   - Follow the existing naming conventions
+   - Follow the existing naming conventions (PascalCase components, camelCase functions)
 
-3. **State Management**
+4. **State Management**
    - Use React hooks for local state
    - Keep state close to where it's used
-   - Follow immutability patterns
+   - Follow immutability patterns (never mutate state directly)
 
-4. **Styling**
+5. **Styling**
    - Use Tailwind classes for styling
-   - Follow dark mode patterns
-   - Maintain responsive design
+   - Follow dark mode patterns (`dark:` variants for all color utilities)
+   - Maintain responsive design (`sm:`, `md:`, `lg:` breakpoint prefixes)
